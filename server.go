@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
-	"time"
 )
 
 type NewData struct {
@@ -18,31 +17,31 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	MainText := fmt.Sprintf("Это мой первый сайт!!\n Всем привет \nВремя: %v", time.Now().Format("02-01-06 15:04:05"))
-	data := NewData{
-		Article: MainText,
-		Message: "This is new message",
-	}
-	//http.ServeFile(w, r, "./static/page.html")
-	tmpl, err := template.ParseFiles("./glavnaya.html")
+	tmpl, err := template.ParseFiles("templates/glavnaya.html")
 	if err != nil {
 		fmt.Println(err)
 	}
-	tmpl.Execute(w, data)
+	tmpl.Execute(w, nil)
 }
 
 func raspisanieHandler(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "./raspisanie.html")
+	http.ServeFile(w, r, "templates/raspisanie.html")
 }
 
 func posilkiHandler(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "./posilki.html")
+	http.ServeFile(w, r, "templates/posilki.html")
 }
-func kartaHandler(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "./karta.html")
-}
+
 func voprosiHandler(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "./voprosi.html")
+	http.ServeFile(w, r, "templates/voprosi.html")
+}
+func bookHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		http.ServeFile(w, r, "templates/book.html")
+	}
+	if r.Method == http.MethodPost {
+		//обработать пост
+	}
 }
 
 func main() {
@@ -51,8 +50,8 @@ func main() {
 	mux.HandleFunc("/", IndexHandler)
 	mux.HandleFunc("/raspisanie", raspisanieHandler)
 	mux.HandleFunc("/posilki", posilkiHandler)
-	mux.HandleFunc("/karta", kartaHandler)
 	mux.HandleFunc("/voprosi", voprosiHandler)
+	mux.HandleFunc("/book", bookHandler)
 
 	fmt.Println("Server is listening...")
 	http.ListenAndServe("127.0.0.1:8080", mux)
